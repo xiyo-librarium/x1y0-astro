@@ -3,7 +3,7 @@
  * このリポジトリは公開なので、宛先と鍵は Vercel の環境変数に置く。
  *   RESEND_KEY     Resend の API キー
  *   FEEDBACK_TO    受け取るメールアドレス
- *   FEEDBACK_FROM  差出人（省略可）。省略時の resend.dev は、Resend に登録した本人宛てにだけ送れる
+ * 差出人のドメイン x1y0.net は、Resend で認証済みである必要がある。
  */
 const LIMIT = 5
 const WINDOW = 10 * 60 * 1000
@@ -49,7 +49,7 @@ export async function POST(request) {
   if (!message) return reply(400, '内容を入力してください。')
   if (message.length > 4000) return reply(400, '内容は4000文字までにしてください。')
 
-  const { RESEND_KEY, FEEDBACK_TO, FEEDBACK_FROM } = process.env
+  const { RESEND_KEY, FEEDBACK_TO } = process.env
   if (!RESEND_KEY || !FEEDBACK_TO) {
     console.error('feedback: RESEND_KEY か FEEDBACK_TO が設定されていません')
     return reply(503, 'いまは受け付けを準備中です。')
@@ -63,7 +63,7 @@ export async function POST(request) {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: FEEDBACK_FROM || 'x1y0.net <onboarding@resend.dev>',
+        from: 'x1y0.net <feedback@x1y0.net>',
         to: [FEEDBACK_TO],
         subject: `[意見] ${service}`,
         text: `${message}\n\n--\nサービス: ${service}`,
