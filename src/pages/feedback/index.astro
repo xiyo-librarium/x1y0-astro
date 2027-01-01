@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro'
+import FeedbackPage from '../../components/FeedbackPage.jsx'
+import { getServices } from '../../lib/services'
+
+const services = await getServices()
+---
+
+<Base title="Feedback — x1y0.net" description="x1y0.net のサービスへの意見を送るページ。">
+  <FeedbackPage services={services} client:load />
+</Base>
