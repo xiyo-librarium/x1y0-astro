@@ -8,6 +8,7 @@ Astro + React。`main` に入ると公開される想定で扱う。
 - **作品を足す**: `src/content/lab/<slug>.mdx` を1つ作る。項目は既存の `seimei.mdx` に合わせる（`status` は live / beta / coming）
 - **日記を足す**: `src/content/diary/YYYY-MM-DD.md` を1つ作る。日付は `'2026.04.26'` の形。作品の話なら `tags` に作品の slug を入れる
 - 自己紹介は `src/data/profile.ts`
+- **意見フォーム**: `/feedback`。`?s=<slug>` を付けると、そのサービスを選んだ状態で開く。Lab の作品は選択肢に自動で入る。Lab に載せていないサービスは `src/lib/services.ts` に足す。受け口は `api/feedback.js`（Vercel Functions）で、届いた意見をメールで送る。宛先と鍵は Vercel の環境変数 `FEEDBACK_TO` と `RESEND_KEY`
 
 ## 守ること
 
