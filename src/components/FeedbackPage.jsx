@@ -60,9 +60,7 @@ function FeedbackForm({ services }) {
         <label htmlFor="feedback-message">内容</label>
         <textarea id="feedback-message" name="message" rows={7} maxLength={4000} required />
 
-        <label htmlFor="feedback-email">メールアドレス（返信がほしいときだけ）</label>
-        <input id="feedback-email" name="email" type="email" maxLength={254} autoComplete="email" />
-        <p className="feedback-hint">返信にだけ使います。</p>
+        <p className="feedback-hint">個別の返信はしていません。いただいた意見は改善の参考にします。</p>
 
         {/* 自動投稿よけ。人には見えない */}
         <input name="website" className="feedback-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -104,8 +102,7 @@ export default function FeedbackPage({ services }) {
           font-size: 0.85rem;
         }
         .feedback select,
-        .feedback textarea,
-        .feedback input[type='email'] {
+        .feedback textarea {
           display: block;
           width: 100%;
           padding: 0.8rem;
@@ -115,11 +112,10 @@ export default function FeedbackPage({ services }) {
           border: 1px solid var(--text-muted);
           border-radius: var(--radius-md);
         }
-        .feedback select,
-        .feedback textarea { margin-bottom: 1.4rem; }
+        .feedback select { margin-bottom: 1.4rem; }
         .feedback textarea { resize: vertical; }
         .feedback option { background: var(--bg-secondary); }
-        .feedback :is(button, select, textarea, input):focus-visible {
+        .feedback :is(button, select, textarea):focus-visible {
           outline: 2px solid var(--mocha);
           outline-offset: 2px;
         }

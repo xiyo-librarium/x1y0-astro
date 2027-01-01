@@ -45,13 +45,9 @@ export async function POST(request) {
 
   const service = text(data?.service).replace(/\s+/g, ' ').slice(0, 60)
   const message = text(data?.message)
-  const email = text(data?.email)
   if (!service) return reply(400, 'どのサービスへの意見か分かりませんでした。')
   if (!message) return reply(400, '内容を入力してください。')
   if (message.length > 4000) return reply(400, '内容は4000文字までにしてください。')
-  if (email && (email.length > 254 || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email))) {
-    return reply(400, 'メールアドレスの形を確認してください。')
-  }
 
   const { RESEND_KEY, FEEDBACK_TO, FEEDBACK_FROM } = process.env
   if (!RESEND_KEY || !FEEDBACK_TO) {
@@ -70,8 +66,7 @@ export async function POST(request) {
         from: FEEDBACK_FROM || 'x1y0.net <onboarding@resend.dev>',
         to: [FEEDBACK_TO],
         subject: `[意見] ${service}`,
-        text: `${message}\n\n--\nサービス: ${service}\n返信先: ${email || 'なし'}`,
-        ...(email && { reply_to: email }),
+        text: `${message}\n\n--\nサービス: ${service}`,
       }),
       signal: AbortSignal.timeout(8000),
     })
