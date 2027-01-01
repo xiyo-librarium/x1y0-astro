@@ -40,14 +40,17 @@ export async function POST(request) {
     return reply(400, '送信内容を読み取れませんでした。')
   }
 
-  // 人には見えない欄。埋まっていたら自動投稿とみなし、成功したふりをして捨てる
-  if (text(data?.website)) return reply(200)
-
   const service = text(data?.service).replace(/\s+/g, ' ').slice(0, 60)
   const message = text(data?.message)
   if (!service) return reply(400, 'どのサービスへの意見か分かりませんでした。')
   if (!message) return reply(400, '内容を入力してください。')
   if (message.length > 4000) return reply(400, '内容は4000文字までにしてください。')
+
+  // 人には見えない欄。ブラウザの自動入力で埋まることもあるので、捨てずに印を付けて届ける
+  const mark = text(data?.trap) ? '[自動投稿かも] ' : ''
+  // 同じ件名のメールは Gmail で1件にまとまって見落としやすいので、書き出しを入れて変える
+  const line = message.replace(/\s+/g, ' ')
+  const opening = line.length > 30 ? `${line.slice(0, 30)}…` : line
 
   const { RESEND_KEY, FEEDBACK_TO } = process.env
   if (!RESEND_KEY || !FEEDBACK_TO) {
@@ -65,7 +68,7 @@ export async function POST(request) {
       body: JSON.stringify({
         from: 'x1y0.net <feedback@x1y0.net>',
         to: [FEEDBACK_TO],
-        subject: `[意見] ${service}`,
+        subject: `${mark}[意見] ${service}: ${opening}`,
         text: `${message}\n\n--\nサービス: ${service}`,
       }),
       signal: AbortSignal.timeout(8000),

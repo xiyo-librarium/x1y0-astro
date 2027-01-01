@@ -5,9 +5,11 @@ function FeedbackForm({ services }) {
   const [slug, setSlug] = useState('')
   const [state, setState] = useState('idle') // idle / sending / sent
   const [error, setError] = useState('')
+  const [ready, setReady] = useState(false) // 画面の準備が済む前に送ると内容が消えるため
 
   // 各サービスからは /feedback?s=<slug> で、選んだ状態で開く
   useEffect(() => {
+    setReady(true)
     const s = new URLSearchParams(window.location.search).get('s')
     if (services.some(x => x.slug === s)) setSlug(s)
   }, [services])
@@ -63,10 +65,10 @@ function FeedbackForm({ services }) {
         <p className="feedback-hint">個別の返信はしていません。いただいた意見は改善の参考にします。</p>
 
         {/* 自動投稿よけ。人には見えない */}
-        <input name="website" className="feedback-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+        <input name="trap" className="feedback-trap" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" aria-hidden="true" />
 
         {error && <p role="alert" className="feedback-error">{error}</p>}
-        <button type="submit" className="feedback-submit" disabled={state === 'sending'}>
+        <button type="submit" className="feedback-submit" disabled={!ready || state === 'sending'}>
           {state === 'sending' ? '送っています…' : '送る'}
         </button>
       </form>
