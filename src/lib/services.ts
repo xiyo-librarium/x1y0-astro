@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content'
 
 /*
- * 意見フォームを置くサービス。Lab の作品は自動で入るので、
+ * 意見フォームで選べるサービス。Lab の作品は自動で入るので、
  * ここには Lab に載せていないものだけを書く。
  */
 const extra = [

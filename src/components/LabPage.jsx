@@ -174,7 +174,7 @@ function ProjectPlate({ project, diary }) {
               関連 Diary →
             </a>
           )}
-          <a href={`/feedback/${project.slug}`} data-hover className="text-link">
+          <a href={`/feedback?s=${project.slug}`} data-hover className="text-link">
             意見を送る →
           </a>
           {project.url && project.url !== '#' && (
