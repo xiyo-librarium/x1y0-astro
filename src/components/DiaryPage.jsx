@@ -4,6 +4,7 @@ import FadeIn from './FadeIn'
 import GlassPlate from './GlassPlate'
 import { prefersReducedMotion } from '../lib/motion'
 import { isRecent } from '../lib/dates'
+import { isUpdate } from '../lib/updates'
 
 const pillBase = {
   fontFamily: "'JetBrains Mono', monospace",
@@ -60,6 +61,7 @@ function CollapsedContent({ entry, hovered, onTagClick }) {
         }}>
           {entry.date}
         </p>
+        {isUpdate(entry) && <span className="update-badge">update</span>}
         {fresh && <span className="new-badge">new</span>}
       </div>
       <h2 style={{
@@ -152,6 +154,7 @@ function ExpandedContent({ entry, onTagClick }) {
         }}>
           {entry.date}
         </p>
+        {isUpdate(entry) && <span className="update-badge">update</span>}
         {fresh && <span className="new-badge">new</span>}
       </div>
       <h2 style={{
@@ -218,7 +221,7 @@ function DiaryCard({ entry, expanded, onToggle, onTagClick }) {
     }
   }
 
-  const transitionName = `diary-${entry.date.replaceAll('.', '-')}`
+  const transitionName = `diary-${entry.slug}`
 
   return (
     <div
@@ -230,7 +233,7 @@ function DiaryCard({ entry, expanded, onToggle, onTagClick }) {
       onMouseLeave={() => setHovered(false)}
     >
       <GlassPlate
-        id={entry.date}
+        id={entry.slug}
         role={expanded ? undefined : 'button'}
         tabIndex={expanded ? -1 : 0}
         onClick={expanded ? undefined : onToggle}
@@ -277,16 +280,21 @@ function readUrlParam(key) {
   return new URLSearchParams(window.location.search).get(key)
 }
 
+// 同じ日に日記とお知らせを書けるよう slug で開く。以前の ?open=2026.04.26 の形も受ける
+function readOpenParam() {
+  return readUrlParam('open')?.replaceAll('.', '-') ?? null
+}
+
 export default function DiaryPage({ diary }) {
   const [activeTag, setActiveTag] = useState(() => readUrlParam('tag'))
-  const [openDate, setOpenDate] = useState(() => readUrlParam('open'))
+  const [openSlug, setOpenSlug] = useState(readOpenParam)
   const [columnCount, setColumnCount] = useState(getInitialColumnCount)
 
   // ブラウザ戻る/進む
   useEffect(() => {
     const onPop = () => {
       setActiveTag(readUrlParam('tag'))
-      setOpenDate(readUrlParam('open'))
+      setOpenSlug(readOpenParam())
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
@@ -340,7 +348,7 @@ export default function DiaryPage({ diary }) {
     }
     const apply = () => {
       setActiveTag(url.searchParams.get('tag'))
-      setOpenDate(url.searchParams.get('open'))
+      setOpenSlug(readOpenParam())
     }
     if (
       typeof document !== 'undefined' &&
@@ -363,27 +371,27 @@ export default function DiaryPage({ diary }) {
   }
 
   const toggleOpen = (entry) => {
-    const isOpen = openDate === entry.date
+    const isOpen = openSlug === entry.slug
     updateUrl((p) => {
       if (isOpen) p.delete('open')
-      else p.set('open', entry.date)
+      else p.set('open', entry.slug)
     })
   }
 
   // 着地時の scroll 位置
   useEffect(() => {
-    if (!openDate) {
+    if (!openSlug) {
       window.scrollTo({ top: 0, behavior: 'auto' })
       return
     }
-    const el = document.getElementById(openDate)
+    const el = document.getElementById(openSlug)
     if (el) el.scrollIntoView({ behavior: 'auto', block: 'center' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Esc / 外側クリック で閉じる
   useEffect(() => {
-    if (!openDate) return
+    if (!openSlug) return
 
     const closeOpen = () => {
       updateUrl((p) => p.delete('open'), { replace: true })
@@ -405,7 +413,7 @@ export default function DiaryPage({ diary }) {
       document.removeEventListener('mousedown', onMouseDown)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openDate])
+  }, [openSlug])
 
   return (
     <main style={{
@@ -453,10 +461,10 @@ export default function DiaryPage({ diary }) {
           {columns.map((col, ci) => (
             <div key={ci} className="diary-col">
               {col.map((entry) => (
-                <FadeIn key={entry.date}>
+                <FadeIn key={entry.slug}>
                   <DiaryCard
                     entry={entry}
-                    expanded={openDate === entry.date}
+                    expanded={openSlug === entry.slug}
                     onToggle={() => toggleOpen(entry)}
                     onTagClick={setTag}
                   />

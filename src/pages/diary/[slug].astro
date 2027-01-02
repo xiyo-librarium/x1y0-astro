@@ -4,6 +4,7 @@ import GlassPlate from '../../components/GlassPlate.jsx'
 import { getCollection } from 'astro:content'
 import { renderMarkdown } from '../../lib/markdown'
 import { isRecent } from '../../lib/dates'
+import { isUpdate } from '../../lib/updates'
 
 export async function getStaticPaths() {
   const entries = await getCollection('diary')
@@ -36,6 +37,7 @@ const fresh = isRecent(entry.data.date)
           <p class="mono" style="font-size: 0.6rem; color: var(--mocha); letter-spacing: 0.15em;">
             {entry.data.date}
           </p>
+          {isUpdate(entry.data) && <span class="update-badge">update</span>}
           {fresh && <span class="new-badge">new</span>}
         </div>
         <h1 style="font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.4rem; color: var(--text-primary);">

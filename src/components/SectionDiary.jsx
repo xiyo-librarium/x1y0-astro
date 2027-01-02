@@ -3,6 +3,7 @@ import FadeIn from './FadeIn'
 import GlassPlate from './GlassPlate'
 import SectionKicker from './SectionKicker'
 import { isRecent } from '../lib/dates'
+import { isUpdate } from '../lib/updates'
 
 const MAX_PREVIEW = 3
 
@@ -20,7 +21,7 @@ function DiaryRow({ entry }) {
       }}
     >
       <a
-        href={`/diary?open=${encodeURIComponent(entry.date)}`}
+        href={`/diary?open=${encodeURIComponent(entry.slug)}`}
         data-hover
         style={{
           display: 'block',
@@ -51,6 +52,7 @@ function DiaryRow({ entry }) {
             flexShrink: 0,
             marginLeft: '1rem',
           }}>
+            {isUpdate(entry) && <span className="update-badge">update</span>}
             {fresh && <span className="new-badge">new</span>}
             <span className="mono" style={{
               fontSize: '0.55rem',

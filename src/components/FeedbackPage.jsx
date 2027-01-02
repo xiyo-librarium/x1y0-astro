@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import GlassPlate from './GlassPlate'
+import { UPDATE_TAG, updatesUrl } from '../lib/updates'
 
 function FeedbackForm({ services }) {
   const [slug, setSlug] = useState('')
@@ -62,7 +63,10 @@ function FeedbackForm({ services }) {
         <label htmlFor="feedback-message">内容</label>
         <textarea id="feedback-message" name="message" rows={7} maxLength={4000} required />
 
-        <p className="feedback-hint">個別の返信はしていません。いただいた意見は改善の参考にします。</p>
+        <p className="feedback-hint">
+          個別の返信はしていません。直したことは Diary の
+          <a href={updatesUrl} data-hover>「{UPDATE_TAG}」</a>に書きます。
+        </p>
 
         {/* 自動投稿よけ。人には見えない */}
         <input name="trap" className="feedback-trap" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" aria-hidden="true" />
@@ -125,6 +129,10 @@ export default function FeedbackPage({ services }) {
           margin-top: 0.4rem;
           font-size: 0.8rem;
           color: var(--text-secondary);
+        }
+        .feedback-hint a {
+          color: var(--mocha);
+          text-decoration: underline;
         }
         .feedback-trap {
           position: absolute;
