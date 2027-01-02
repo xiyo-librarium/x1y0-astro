@@ -5,7 +5,8 @@ import { getCollection } from 'astro:content'
  * ここには Lab に載せていないものだけを書く。
  */
 const extra = [
-  { slug: 'cocoico', title: 'ココイコ！' },
+  // 旧名はココイコ！。アプリからのリンクが ?s=cocoico なので slug は変えない
+  { slug: 'cocoico', title: 'ドーコーカイ' },
   { slug: 'x1y0', title: 'x1y0.net' },
 ]
 
